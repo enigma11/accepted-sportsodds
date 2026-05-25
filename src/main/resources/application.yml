@@ -1,0 +1,66 @@
+# ==========================================
+# Default Profile (Local Development / IDE)
+# ==========================================
+spring:
+  application:
+    name: sports-odds-api
+
+  profiles:
+    active: local # Defaults to the local profile below if no profile is explicitly passed
+
+  jackson:
+    # Forces Jackson to output uniform timestamp formats (e.g., 15:30:00) globally
+    serialization:
+      write_dates_as_timestamps: false
+
+---
+# ==========================================
+# Local Development Profile
+# ==========================================
+spring:
+  config:
+    activate:
+      on-profile: local
+
+  datasource:
+    # Targets a local Postgres installation running on your default host port
+    url: jdbc:postgresql://localhost:5432/sports_odds_db
+    username: api_user
+    password: api_password
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # Automatically safely modifies database schemas in development based on entity updates
+      ddl-auto: update
+    properties:
+      hibernate:
+        # Maps CamelCase entity properties neatly to snake_case table columns (e.g., match_odds)
+        physical_naming_strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        show_sql: true
+        format_sql: true
+
+---
+# ==========================================
+# Docker / Production Profile
+# ==========================================
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+  datasource:
+    # Note how the host changes from 'localhost' to the service container name 'postgres-db' defined in your docker-compose.yml file
+    url: jdbc:postgresql://postgres-db:5432/sports_odds_db
+    username: api_user
+    password: api_password
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        physical_naming_strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        show_sql: false # Kept quiet in containerized logs to avoid clutter

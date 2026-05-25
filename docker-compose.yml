@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # ==========================================
+  # Database Service Engine (PostgreSQL)
+  # ==========================================
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: sports-odds-postgres
+    environment:
+      POSTGRES_DB: sports_odds_db
+      POSTGRES_USER: api_user
+      POSTGRES_PASSWORD: api_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Core Healthcheck: Guarantees the database engine is accepting socket connections
+    # before the Spring application attempts its schema initialization.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U api_user -d sports_odds_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sports-network
+
+  # ==========================================
+  # Spring Boot REST Application Service
+  # ==========================================
+  sports-api:
+    image: accepted/sports-odds-api:latest
+    container_name: sports-odds-api-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres-db:
+        condition: service_healthy # Hard dependency on healthcheck passing
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/sports_odds_db
+      - SPRING_DATASOURCE_USERNAME=api_user
+      - SPRING_DATASOURCE_PASSWORD=api_password
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/api/matches" ]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    networks:
+      - sports-network
+
+# Shared Infrastructure Volume and Network Declarations
+volumes:
+  postgres_data: # Ensures database records persist across container restarts
+
+networks:
+  sports-network:
+    driver: bridge

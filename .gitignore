@@ -1,0 +1,71 @@
+# =========================================================================
+# Java & JVM Core
+# =========================================================================
+*.class
+*.log
+*.ctxt
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# =========================================================================
+# Maven Build Tool
+# =========================================================================
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.next
+pom.xml.versionsBackup
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+# Avoid ignoring common Maven wrapper files if your team uses them
+!.mvn/wrapper/maven-wrapper.jar
+!mvnw
+!mvnw.cmd
+
+# =========================================================================
+# IntelliJ IDEA
+# =========================================================================
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+# If you use the legacy Eclipse plugin inside IntelliJ
+.metadata/
+bin/
+tmp/
+*.tmp
+*.bak
+
+# =========================================================================
+# OS / System Specific
+# =========================================================================
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# =========================================================================
+# Docker & Environment (Local Context Overrides)
+# =========================================================================
+.env
+.env.local
